@@ -1,159 +1,105 @@
-
-<!DOCTYPE html>
-<html lang="ko">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Watery — 물이</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      overflow: hidden;
-      background: #061b2b;
-      font-family: Georgia, serif;
-      color: white;
-    }
-
-    .ocean {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      background:
-        radial-gradient(ellipse at 50% 110%,
-        #164b62 0%, #092c43 38%,
-        #061b2b 75%, #030e1b 100%);
-      transition: background 3s ease;
-    }
-
-    .light {
-      position: absolute;
-      inset: 0;
-      opacity: 0.4;
-      background:
-        repeating-linear-gradient(
-          110deg,
-          transparent 0%,
-          rgba(190,235,255,0.04) 3%,
-          transparent 6%
-        );
-      animation: shimmer 9s ease-in-out infinite alternate;
-    }
-
-    @keyframes shimmer {
-      from { transform: translateX(-3%); }
-      to { transform: translateX(3%); }
-    }
-
-    .content {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 24px;
-    }
-
-    .subtitle {
-      font-family: sans-serif;
-      font-size: 11px;
-      letter-spacing: 7px;
-      color: #a7c8d5;
-      margin-bottom: 25px;
-    }
-
-    h1 {
-      font-size: clamp(65px, 15vw, 115px);
-      font-weight: normal;
-      letter-spacing: 8px;
-      color: #e5f5fa;
-      text-shadow: 0 0 35px rgba(200,240,255,0.35);
-    }
-
-    .description {
-      margin-top: 24px;
-      font-size: 14px;
-      letter-spacing: 3px;
-      color: #a6c5d0;
-    }
-
-    button {
-      margin-top: 55px;
-      padding: 15px 38px;
-      border: 1px solid rgba(220,245,255,0.5);
-      background: rgba(255,255,255,0.04);
-      color: #e8f7ff;
-      font-size: 12px;
-      letter-spacing: 4px;
-      cursor: pointer;
-      transition: 0.5s;
-    }
-
-    button:active {
-      background: rgba(220,245,255,0.2);
-    }
-
-    .wave {
-      position: absolute;
-      bottom: -10%;
-      left: -50%;
-      width: 200%;
-      height: 35%;
-      border-radius: 45% 55% 0 0;
-      background: rgba(105,180,205,0.09);
-      filter: blur(8px);
-      animation: wave 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes wave {
-      from { transform: translateX(-3%) rotate(-3deg); }
-      to { transform: translateX(3%) rotate(3deg); }
-    }
-
-    .ocean.surface {
-      background:
-        radial-gradient(ellipse at 50% 110%,
-        #a5cbd0 0%, #477f91 35%,
-        #16445e 75%, #08263b 100%);
-    }
-
-    .ocean.surface h1 {
-      color: #f1fcff;
-      text-shadow: 0 0 45px #d8faff;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071522">
+<title>Watery — The Sea of Thought</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--white:rgba(239,249,251,.92);--muted:rgba(218,239,244,.55)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#06131f;color:var(--white);font-family:"DM Sans",sans-serif}
+#sea{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:
+radial-gradient(ellipse at 50% 105%,rgba(77,143,164,.32),transparent 54%),
+radial-gradient(ellipse at 48% 35%,rgba(69,128,151,.18),transparent 46%),
+linear-gradient(180deg,#050e18 0%,#0a1d2b 48%,#12394c 100%)}
+#sea:before,#sea:after{content:"";position:absolute;inset:-30%;pointer-events:none}
+#sea:before{background:radial-gradient(ellipse at 28% 42%,rgba(183,224,231,.12),transparent 23%),radial-gradient(ellipse at 74% 66%,rgba(94,166,186,.17),transparent 28%),radial-gradient(ellipse at 52% 92%,rgba(173,216,224,.10),transparent 32%);filter:blur(26px);animation:drift 24s ease-in-out infinite alternate}
+#sea:after{opacity:.38;filter:blur(8px);background:repeating-linear-gradient(173deg,transparent 0 44px,rgba(224,246,249,.045) 46px,transparent 49px 94px);animation:flow 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) scale(1.06)}}
+@keyframes flow{to{transform:translate(-2%,2%) rotate(2deg)}}
+#light{position:absolute;inset:-20%;opacity:.2;mix-blend-mode:screen;background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 27px,rgba(215,244,248,.13) 29px,transparent 33px 65px);filter:blur(2px);transform:rotate(-12deg);animation:caustic 22s linear infinite}
+@keyframes caustic{to{transform:rotate(348deg) scale(1.18)}}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 22%,rgba(1,7,13,.2) 75%,rgba(1,6,11,.55) 130%);pointer-events:none}
+#intro{position:absolute;z-index:2;inset:0;display:grid;place-content:center;text-align:center;cursor:pointer;transition:opacity 1.35s ease,transform 1.8s cubic-bezier(.2,.7,.2,1)}
+#intro.out{opacity:0;transform:translateY(-26px);pointer-events:none}
+h1{font:300 clamp(72px,12vw,128px)/.86 "Cormorant Garamond",serif;letter-spacing:.035em;margin:0;text-shadow:0 0 45px rgba(204,238,243,.18)}
+#subtitle{font:300 10px "DM Sans",sans-serif;letter-spacing:.36em;text-transform:uppercase;color:rgba(220,241,245,.62);margin-top:25px}
+#hint{font:300 9px "DM Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(214,235,240,.3);margin-top:62px;animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.48}}
+#panel{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:28px;opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity 1.4s ease,transform 1.5s cubic-bezier(.2,.7,.2,1)}
+#panel.show{opacity:1;transform:translateY(0);pointer-events:auto}
+#panel.hide{opacity:0;transform:translateY(-12px);pointer-events:none;transition-duration:.55s}
+#section-title{font:300 11px "DM Sans",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(222,242,246,.42);margin-bottom:20px}
+.option{position:relative;isolation:isolate;overflow:hidden;width:min(390px,88vw);min-height:68px;padding:16px 22px;border:1px solid rgba(223,245,248,.25);border-radius:2px;background:linear-gradient(115deg,rgba(230,249,251,.085),rgba(133,191,205,.025));backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);box-shadow:inset 0 1px rgba(255,255,255,.12),0 16px 48px rgba(0,0,0,.1);color:rgba(240,250,251,.92);font:400 23px/1 "Cormorant Garamond",serif;letter-spacing:.035em;cursor:pointer;transition:background .5s,border-color .5s,transform .5s,box-shadow .5s}
+.option:before{content:"";position:absolute;z-index:-1;inset:-80% -40%;background:linear-gradient(105deg,transparent 43%,rgba(239,252,253,.17) 50%,transparent 57%);transform:translateX(-70%) rotate(8deg);transition:transform 1s ease}
+.option:hover,.option:focus-visible{outline:none;transform:translateY(-2px);border-color:rgba(233,249,251,.58);background:rgba(222,246,249,.12);box-shadow:inset 0 1px rgba(255,255,255,.2),0 18px 52px rgba(0,0,0,.18)}
+.option:hover:before{transform:translateX(70%) rotate(8deg)}
+#surf{position:absolute;z-index:5;left:-18%;top:110%;width:136%;height:78%;opacity:0;pointer-events:none;transform:rotate(-4deg);background:radial-gradient(ellipse at 50% 0%,rgba(235,251,252,.62),rgba(157,211,222,.31) 14%,rgba(75,144,165,.19) 34%,transparent 70%);filter:blur(5px)}
+#surf.cross{animation:surge 1.75s cubic-bezier(.2,.65,.25,1) forwards}
+@keyframes surge{0%{top:112%;opacity:0}12%{opacity:.9}48%{top:12%;opacity:.96}82%{top:-58%;opacity:.42}100%{top:-95%;opacity:0}}
+#brandmark{position:absolute;z-index:2;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:300 9px "DM Sans",sans-serif;letter-spacing:.24em;color:rgba(221,241,245,.25);opacity:0;transition:opacity 1.4s}
+#brandmark.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
-  <main class="ocean" id="ocean">
-    <div class="light"></div>
-    <div class="wave"></div>
-
-    <div class="content">
-      <p class="subtitle">AN OCEAN EXPERIENCE</p>
-      <h1>Watery</h1>
-      <p class="description">깊은 곳에서, 수면 위로.</p>
-      <button id="explore">EXPLORE</button>
-    </div>
-  </main>
-
-  <script>
-    const ocean = document.getElementById("ocean");
-    const button = document.getElementById("explore");
-
-    button.addEventListener("click", () => {
-      ocean.classList.toggle("surface");
-
-      button.textContent =
-        ocean.classList.contains("surface")
-        ? "DIVE AGAIN"
-        : "EXPLORE";
-    });
-  </script>
+<main id="sea">
+ <div id="light"></div><div id="vignette"></div>
+ <section id="intro" aria-label="Enter Watery">
+  <div><h1>Watery</h1><div id="subtitle">The Sea of Thought</div><div id="hint">Touch anywhere to enter</div></div>
+ </section>
+ <section id="panel" aria-live="polite">
+  <div id="section-title">Choose your tide</div>
+  <button class="option" data-page="sound">Sound of Waves</button>
+  <button class="option" data-page="whispers">Whispers of the Waves</button>
+ </section>
+ <div id="surf"></div>
+ <div id="brandmark">WATERY</div>
+</main>
+<script>
+(()=>{
+ const intro=document.querySelector('#intro'),panel=document.querySelector('#panel'),surf=document.querySelector('#surf'),title=document.querySelector('#section-title'),brand=document.querySelector('#brandmark');
+ let current='home',locked=false;
+ const pages={
+  home:{title:'Choose your tide',items:[['Sound of Waves','sound'],['Whispers of the Waves','whispers']]},
+  sound:{title:'Sound of Waves',items:[['Open Sea','open-sea'],['Along the Shore','shore'],['Underwater','underwater']]},
+  whispers:{title:'Whispers of the Waves',items:[['Reflections','reflections'],['Fragments','fragments'],['Stories','stories']]},
+  'open-sea':{title:'Open Sea',items:[['Sound of Waves','sound'],['Whispers of the Waves','whispers']]},
+  shore:{title:'Along the Shore',items:[['Open Sea','open-sea'],['Underwater','underwater']]},
+  underwater:{title:'Underwater',items:[['Along the Shore','shore'],['Sound of Waves','sound']]},
+  reflections:{title:'Reflections',items:[['Fragments','fragments'],['Stories','stories']]},
+  fragments:{title:'Fragments',items:[['Reflections','reflections'],['Stories','stories']]},
+  stories:{title:'Stories',items:[['Reflections','reflections'],['Sound of Waves','sound']]}
+ };
+ function render(page){
+  const p=pages[page]||pages.home;title.textContent=p.title;
+  panel.querySelectorAll('.option').forEach(b=>b.remove());
+  p.items.forEach(([label,target])=>{
+   const b=document.createElement('button');b.className='option';b.type='button';b.textContent=label;
+   b.addEventListener('click',()=>navigate(target));panel.appendChild(b);
+  });
+ }
+ function enter(){
+  if(current!=='home'||intro.classList.contains('out'))return;
+  intro.classList.add('out');current='home';
+  setTimeout(()=>{intro.style.display='none';render('home');panel.classList.add('show');brand.classList.add('show')},650);
+ }
+ function navigate(page){
+  if(locked)return;locked=true;panel.classList.add('hide');
+  surf.classList.remove('cross');void surf.offsetWidth;surf.classList.add('cross');
+  setTimeout(()=>{render(page);panel.classList.remove('hide');panel.classList.add('show')},850);
+  setTimeout(()=>{surf.classList.remove('cross');locked=false;current=page},1800);
+ }
+ intro.addEventListener('pointerdown',enter);
+ panel.addEventListener('click',e=>{if(e.target===panel){}});
+ // Keep all visible interface labels in English.
+ setTimeout(()=>{},0);
+})();
+</script>
 </body>
 </html>

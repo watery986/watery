@@ -249,7 +249,7 @@ let CONTENT = { waveWords: [], songs: [] };
 
 async function loadContent() {
   try {
-    const response = await fetch("./content.json", { cache: "no-store" });
+    const response = await fetch("./src/content.json", { cache: "no-store" });
     if (!response.ok) return;
     const data = await response.json();
     CONTENT.waveWords = Array.isArray(data.waveWords) ? data.waveWords : [];

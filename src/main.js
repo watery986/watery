@@ -1,5 +1,6 @@
+
 import * as THREE from "three";
-import { OceanSim, defaultOceanParams } from "https://cdn.jsdelivr.net/gh/robhawkes/ultra-water@master/src/water/OceanSim.js";
+import { OceanSim, defaultOceanParams } from "https://cdn.jsdelivr.net/gh/Humpalumps/Ultra-Water@master/src/water/OceanSim.js";
 
 // WATERY uses a spectral FFT ocean as its base surface.
 // Interaction waves are moving packets integrated into the same surface mesh,
@@ -100,7 +101,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       vec2 eventSlope = vec2(0.0);
       float eventFoam = 0.0;
 
-      // Independent wave packets share the FFT sea's geometry.
       for (int i = 0; i < 8; i++) {
         if (i < uWaveCount) {
           vec4 od = uWaveOriginDir[i];
@@ -113,7 +113,6 @@ const waterMaterial = new THREE.ShaderMaterial({
             vec2 offset = xz - od.xy;
             float along = dot(offset, dir) - mo.x * age;
             float across = dot(offset, perp);
-            // Bending makes each crest meander, break and rejoin naturally.
             across += 2.6 * sin((xz.x + xz.y * 0.31) * 0.038 + age * 0.095 + mo.z);
             along += 1.8 * sin(across * 0.026 + mo.z * 1.3 + age * 0.035);
             float len = max(sh.w, 1.0);
@@ -126,7 +125,6 @@ const waterMaterial = new THREE.ShaderMaterial({
             float dhAlong = sh.x * envelope * (k * cs - along / (len * len) * sn);
             float dhAcross = -sh.x * envelope * across / (width * width) * sn;
             eventSlope += dir * dhAlong + perp * dhAcross;
-            // Choppy horizontal displacement pinches the crest into the water surface.
             displacement.xz += -dir * (mo.w * sh.x * envelope * cs);
             displacement.y += height;
             float crest = smoothstep(0.66, 0.96, sn) * envelope;
@@ -173,7 +171,6 @@ const waterMaterial = new THREE.ShaderMaterial({
     }
 
     void main() {
-      // FFT slope textures supply the actual surface normals and slope variance.
       vec4 s0 = texture2D(uSlope0, vWaterXZ / uLength.x);
       vec4 s1 = texture2D(uSlope1, vWaterXZ / uLength.y);
       vec4 s2 = texture2D(uSlope2, vWaterXZ / uLength.z);
@@ -190,7 +187,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       float NoV = max(dot(N,V),0.001), NoL = max(dot(N,L),0.0);
       float NoH = max(dot(N,H),0.0), VoH = max(dot(V,H),0.0);
 
-      // GGX reflection is tied to the continuously changing surface normal.
       float roughness = clamp(0.105 + sqrt(variance.x + variance.y) * 0.23, 0.085, 0.34);
       float a = roughness * roughness, a2 = a * a;
       float denom = NoH * NoH * (a2 - 1.0) + 1.0;
@@ -200,7 +196,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       float F = 0.02 + 0.98 * pow(1.0-VoH,5.0);
       float specular = D * Gv * Gl * F / max(4.0*NoV*max(NoL,0.001),0.0001);
 
-      // Dark blue water, with teal appearing on tilted wave faces rather than as sky-like clouds.
       vec3 deep = vec3(0.004,0.020,0.055);
       vec3 navy = vec3(0.008,0.050,0.115);
       vec3 cobalt = vec3(0.018,0.115,0.245);
@@ -213,7 +208,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       color = mix(color,blue,smoothstep(0.34,0.85,slopeAmount)*0.24);
       color = mix(color,teal,smoothstep(0.62,0.98,slopeAmount)*0.15);
 
-      // Small stochastic sun facets break into irregular silver glints.
       vec2 cell = floor(vWaterXZ*1.05);
       float epoch = floor(uNow*1.35), phase = fract(uNow*1.35);
       float r0 = hash21(cell+vec2(epoch*17.0,epoch*7.0));
@@ -228,7 +222,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       float streak = fbm(vWaterXZ*vec2(0.24,0.095)+vec2(uNow*0.018,-uNow*0.026));
       color += vec3(0.39,0.62,0.70)*mediumLobe*smoothstep(0.68,0.91,streak)*0.14;
 
-      // Whitewater follows compressed FFT crests and each packet's own crest.
       float j0 = texture2D(uDisp0,vWaterXZ/uLength.x).w;
       float j1 = texture2D(uDisp1,vWaterXZ/uLength.y).w;
       float j2 = texture2D(uDisp2,vWaterXZ/uLength.z).w;
@@ -240,7 +233,6 @@ const waterMaterial = new THREE.ShaderMaterial({
       vec3 foamColor = mix(vec3(0.35,0.63,0.72),vec3(0.94,0.985,1.0),smoothstep(0.18,0.70,foam));
       color = mix(color,foamColor,foam);
 
-      // The opening is the same ocean underexposed, not a different underwater scene.
       color = mix(vec3(0.0015,0.006,0.016),color,uReveal);
       gl_FragColor = vec4(color,1.0);
     }
@@ -254,6 +246,7 @@ scene.add(water);
 
 // Content is separate from the renderer so future writing and audio can be replaced without editing shaders.
 let CONTENT = { waveWords: [], songs: [] };
+
 async function loadContent() {
   try {
     const response = await fetch("./content.json", { cache: "no-store" });
@@ -266,8 +259,8 @@ async function loadContent() {
   }
 }
 loadContent();
+
 const audioPlayer = new Audio();
-audioPlayer.preload = "none";
 
 // Moving wave packets: different origins, directions, speeds and wavelengths.
 let simTime = 0;
@@ -326,127 +319,204 @@ function updateWaveUniforms() {
       s.set(w.amplitude,w.wavelength,w.width,w.length);
       m.set(w.speed,w.startTime,w.phase,w.steepness);
     } else {
-      o.set(0,0,0,1); s.set(0,1,1,1); m.set(0,-1000,0,0);
+      o.set(0,0,0,1);
+      s.set(0,1,1,1);
+      m.set(0,-1000,0,0);
     }
   }
 }
 
 function appendContent(title,detail,audioPath) {
-  const entry=document.createElement("div"); entry.className="entry";
-  const titleNode=document.createElement("div"); titleNode.className="entry-title"; titleNode.textContent=title; entry.appendChild(titleNode);
-  if(detail) { const detailNode=document.createElement("div"); detailNode.className="entry-detail"; detailNode.textContent=detail; entry.appendChild(detailNode); }
+  const entry=document.createElement("div");
+  entry.className="entry";
+
+  const titleNode=document.createElement("div");
+  titleNode.className="entry-title";
+  titleNode.textContent=title;
+  entry.appendChild(titleNode);
+
+  if(detail) {
+    const detailNode=document.createElement("div");
+    detailNode.className="entry-detail";
+    detailNode.textContent=detail;
+    entry.appendChild(detailNode);
+  }
+
   if(audioPath) {
-    const play=document.createElement("button"); play.className="play-track"; play.textContent="PLAY";
+    const play=document.createElement("button");
+    play.className="play-track";
+    play.textContent="PLAY";
+
     play.addEventListener("click",async()=>{
       try {
         const url=new URL(audioPath,document.baseURI).href;
-        if(audioPlayer.src!==url) { audioPlayer.pause(); audioPlayer.src=url; }
-        if(audioPlayer.paused) { await audioPlayer.play(); play.textContent="PAUSE"; }
-        else { audioPlayer.pause(); play.textContent="PLAY"; }
-      } catch(error) { console.warn("Audio could not be played.",error); }
+        if(audioPlayer.src!==url) {
+          audioPlayer.pause();
+          audioPlayer.src=url;
+        }
+        if(audioPlayer.paused) {
+          await audioPlayer.play();
+          play.textContent="PAUSE";
+        } else {
+          audioPlayer.pause();
+          play.textContent="PLAY";
+        }
+      } catch(error) {
+        console.warn("Audio could not be played.",error);
+      }
     });
+
     entry.appendChild(play);
   }
+
   contentBody.appendChild(entry);
 }
 
 function renderContent(mode) {
   contentBody.replaceChildren();
+
   if(mode==="words") {
-    CONTENT.waveWords.forEach(item => typeof item==="string" ? appendContent(item,"",null) : appendContent(item.text||"",item.author||"",null));
+    CONTENT.waveWords.forEach(item =>
+      typeof item==="string"
+        ? appendContent(item,"",null)
+        : appendContent(item.text||"",item.author||"",null)
+    );
   }
+
   if(mode==="songs") {
-    CONTENT.songs.forEach(item => typeof item==="string" ? appendContent(item,"",null) : appendContent(item.title||"",item.artist||"",item.audio||null));
+    CONTENT.songs.forEach(item =>
+      typeof item==="string"
+        ? appendContent(item,"",null)
+        : appendContent(item.title||"",item.artist||"",item.audio||null)
+    );
   }
-  // No section label or placeholder: only the user's actual words and song data.
-  if(contentBody.childElementCount) { content.classList.remove("departing"); content.classList.add("visible"); }
-  else { content.classList.remove("visible","departing"); }
+
+  if(contentBody.childElementCount) {
+    content.classList.remove("departing");
+    content.classList.add("visible");
+  } else {
+    content.classList.remove("visible","departing");
+  }
 }
 
 function beginInteraction(mode) {
   if(!revealFinished || interactionBusy) return;
+
   pendingMode = activeMode===mode ? null : mode;
   interactionBusy = true;
   interactionStart = simTime;
   oldContentCleared = false;
   newContentAdded = false;
   menuReturned = false;
+
   menu.classList.remove("returning");
   menu.classList.add("departing");
+
   if(activeMode) content.classList.add("departing");
+
   audioPlayer.pause();
   launchInteractionWaves();
 }
 
-document.getElementById("wordsButton").addEventListener("click",()=>beginInteraction("words"));
-document.getElementById("songsButton").addEventListener("click",()=>beginInteraction("songs"));
+document.getElementById("wordsButton").addEventListener(
+  "click",()=>beginInteraction("words")
+);
+document.getElementById("songsButton").addEventListener(
+  "click",()=>beginInteraction("songs")
+);
 
 function beginOcean() {
   if(touched) return;
+
   touched=true;
   revealStart=simTime;
   touchHint.classList.add("gone");
   brand.classList.add("gone");
   root.classList.add("awake");
+
   launchFirstWaves();
-  window.setTimeout(()=>{ touchHint.remove(); brand.remove(); },1800);
+
+  window.setTimeout(()=>{
+    touchHint.remove();
+    brand.remove();
+  },1800);
 }
 
 root.addEventListener("pointerdown",event=>{
-  if(!touched && !event.target.closest("#menu")) beginOcean();
+  if(!touched && !event.target.closest("#menu")) {
+    beginOcean();
+  }
 },{passive:true});
 
 const clock=new THREE.Clock();
+
 function animate() {
   requestAnimationFrame(animate);
+
   const dt=Math.min(clock.getDelta(),0.04);
   simTime+=dt;
 
-  // FFT ocean keeps evolving continuously, including while the opening is dark.
   ocean.update(dt);
+
   renderer.setRenderTarget(null);
+
   waterUniforms.uDisp0.value=ocean.displacement[0];
   waterUniforms.uDisp1.value=ocean.displacement[1];
   waterUniforms.uDisp2.value=ocean.displacement[2];
+
   waterUniforms.uSlope0.value=ocean.slope[0];
   waterUniforms.uSlope1.value=ocean.slope[1];
   waterUniforms.uSlope2.value=ocean.slope[2];
   waterUniforms.uSlope3.value=ocean.slope[3];
+
   waterUniforms.uNow.value=simTime;
   waterUniforms.uCameraPosition.value.copy(camera.position);
 
   if(touched && revealStart!==null) {
     const t=Math.min((simTime-revealStart)/7.5,1);
     const eased=t*t*(3-2*t);
+
     revealValue=0.025+0.975*eased;
     waterUniforms.uReveal.value=revealValue;
+
     if(t>=1) revealFinished=true;
-    if(t>=0.88 && !menuShown) { menuShown=true; menu.classList.add("visible"); }
+
+    if(t>=0.88 && !menuShown) {
+      menuShown=true;
+      menu.classList.add("visible");
+    }
   }
 
   updateWaveUniforms();
 
   if(interactionBusy) {
     const progress=Math.min((simTime-interactionStart)/19.5,1);
+
     if(progress>=0.69 && !oldContentCleared) {
       oldContentCleared=true;
       content.classList.remove("visible","departing");
       contentBody.replaceChildren();
     }
+
     if(progress>=0.84 && !newContentAdded) {
       newContentAdded=true;
       if(pendingMode) renderContent(pendingMode);
     }
+
     if(progress>=0.91 && !menuReturned) {
       menuReturned=true;
       menu.classList.remove("departing");
       menu.classList.add("returning");
     }
+
     if(progress>=1) {
       interactionBusy=false;
       activeMode=pendingMode;
       menu.classList.remove("departing","returning");
-      if(!activeMode) content.classList.remove("visible");
+
+      if(!activeMode) {
+        content.classList.remove("visible");
+      }
     }
   }
 
@@ -457,7 +527,9 @@ window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.2:1.5));
+  renderer.setPixelRatio(
+    Math.min(devicePixelRatio||1,isMobile?1.2:1.5)
+  );
 });
 
 requestAnimationFrame(animate);
